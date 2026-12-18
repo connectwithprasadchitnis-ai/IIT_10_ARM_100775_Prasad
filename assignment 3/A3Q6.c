@@ -38,7 +38,7 @@ int main(void)
 		while(1)
 		{
 
-			GPIOD->ODR ^= (BV(12) | BV(13) | BV(14) | BV(15));
+			GPIOD->ODR ^= (BV(12) | BV(14));
 			DelayMs(1000);
 
 
