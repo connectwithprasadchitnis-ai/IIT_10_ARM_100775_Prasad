@@ -1,0 +1,754 @@
+
+que04.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   00000188  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         0000045c  08000188  08000188  00001188  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000000  080005e4  080005e4  00002004  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .ARM.extab    00000000  080005e4  080005e4  00002004  2**0
+                  CONTENTS, READONLY
+  4 .ARM          00000000  080005e4  080005e4  00002004  2**0
+                  CONTENTS, READONLY
+  5 .preinit_array 00000000  080005e4  080005e4  00002004  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .init_array   00000004  080005e4  080005e4  000015e4  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .fini_array   00000004  080005e8  080005e8  000015e8  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 .data         00000004  20000000  080005ec  00002000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  9 .ccmram       00000000  10000000  10000000  00002004  2**0
+                  CONTENTS
+ 10 .bss          0000001c  20000004  20000004  00002004  2**2
+                  ALLOC
+ 11 ._user_heap_stack 00000600  20000020  20000020  00002004  2**0
+                  ALLOC
+ 12 .ARM.attributes 0000002a  00000000  00000000  00002004  2**0
+                  CONTENTS, READONLY
+ 13 .debug_info   00000f56  00000000  00000000  0000202e  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_abbrev 000003da  00000000  00000000  00002f84  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_aranges 000000c0  00000000  00000000  00003360  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .debug_rnglists 00000080  00000000  00000000  00003420  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 17 .debug_macro  00017f76  00000000  00000000  000034a0  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_line   00001258  00000000  00000000  0001b416  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 19 .debug_str    0008b796  00000000  00000000  0001c66e  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 20 .comment      00000043  00000000  00000000  000a7e04  2**0
+                  CONTENTS, READONLY
+ 21 .debug_frame  00000184  00000000  00000000  000a7e48  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 22 .debug_loclists 00000025  00000000  00000000  000a7fcc  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 23 .debug_line_str 00000039  00000000  00000000  000a7ff1  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+08000188 <__do_global_dtors_aux>:
+ 8000188:	b510      	push	{r4, lr}
+ 800018a:	4c05      	ldr	r4, [pc, #20]	@ (80001a0 <__do_global_dtors_aux+0x18>)
+ 800018c:	7823      	ldrb	r3, [r4, #0]
+ 800018e:	b933      	cbnz	r3, 800019e <__do_global_dtors_aux+0x16>
+ 8000190:	4b04      	ldr	r3, [pc, #16]	@ (80001a4 <__do_global_dtors_aux+0x1c>)
+ 8000192:	b113      	cbz	r3, 800019a <__do_global_dtors_aux+0x12>
+ 8000194:	4804      	ldr	r0, [pc, #16]	@ (80001a8 <__do_global_dtors_aux+0x20>)
+ 8000196:	f3af 8000 	nop.w
+ 800019a:	2301      	movs	r3, #1
+ 800019c:	7023      	strb	r3, [r4, #0]
+ 800019e:	bd10      	pop	{r4, pc}
+ 80001a0:	20000004 	.word	0x20000004
+ 80001a4:	00000000 	.word	0x00000000
+ 80001a8:	080005cc 	.word	0x080005cc
+
+080001ac <frame_dummy>:
+ 80001ac:	b508      	push	{r3, lr}
+ 80001ae:	4b03      	ldr	r3, [pc, #12]	@ (80001bc <frame_dummy+0x10>)
+ 80001b0:	b11b      	cbz	r3, 80001ba <frame_dummy+0xe>
+ 80001b2:	4903      	ldr	r1, [pc, #12]	@ (80001c0 <frame_dummy+0x14>)
+ 80001b4:	4803      	ldr	r0, [pc, #12]	@ (80001c4 <frame_dummy+0x18>)
+ 80001b6:	f3af 8000 	nop.w
+ 80001ba:	bd08      	pop	{r3, pc}
+ 80001bc:	00000000 	.word	0x00000000
+ 80001c0:	20000008 	.word	0x20000008
+ 80001c4:	080005cc 	.word	0x080005cc
+
+080001c8 <DelayMs>:
+
+void SwDelayMs(uint32_t ms);
+
+uint32_t DWT_Init(void);
+
+static inline void DelayMs(volatile uint32_t ms) {
+ 80001c8:	b480      	push	{r7}
+ 80001ca:	b085      	sub	sp, #20
+ 80001cc:	af00      	add	r7, sp, #0
+ 80001ce:	6078      	str	r0, [r7, #4]
+	uint32_t init_ticks = DWT->CYCCNT;
+ 80001d0:	4b0e      	ldr	r3, [pc, #56]	@ (800020c <DelayMs+0x44>)
+ 80001d2:	685b      	ldr	r3, [r3, #4]
+ 80001d4:	60fb      	str	r3, [r7, #12]
+	uint32_t ticks = (SystemCoreClock / 1000);
+ 80001d6:	4b0e      	ldr	r3, [pc, #56]	@ (8000210 <DelayMs+0x48>)
+ 80001d8:	681b      	ldr	r3, [r3, #0]
+ 80001da:	4a0e      	ldr	r2, [pc, #56]	@ (8000214 <DelayMs+0x4c>)
+ 80001dc:	fba2 2303 	umull	r2, r3, r2, r3
+ 80001e0:	099b      	lsrs	r3, r3, #6
+ 80001e2:	60bb      	str	r3, [r7, #8]
+	ms *= ticks;
+ 80001e4:	687b      	ldr	r3, [r7, #4]
+ 80001e6:	68ba      	ldr	r2, [r7, #8]
+ 80001e8:	fb02 f303 	mul.w	r3, r2, r3
+ 80001ec:	607b      	str	r3, [r7, #4]
+	while ((DWT->CYCCNT - init_ticks) < ms);
+ 80001ee:	bf00      	nop
+ 80001f0:	4b06      	ldr	r3, [pc, #24]	@ (800020c <DelayMs+0x44>)
+ 80001f2:	685a      	ldr	r2, [r3, #4]
+ 80001f4:	68fb      	ldr	r3, [r7, #12]
+ 80001f6:	1ad2      	subs	r2, r2, r3
+ 80001f8:	687b      	ldr	r3, [r7, #4]
+ 80001fa:	429a      	cmp	r2, r3
+ 80001fc:	d3f8      	bcc.n	80001f0 <DelayMs+0x28>
+}
+ 80001fe:	bf00      	nop
+ 8000200:	bf00      	nop
+ 8000202:	3714      	adds	r7, #20
+ 8000204:	46bd      	mov	sp, r7
+ 8000206:	bc80      	pop	{r7}
+ 8000208:	4770      	bx	lr
+ 800020a:	bf00      	nop
+ 800020c:	e0001000 	.word	0xe0001000
+ 8000210:	20000000 	.word	0x20000000
+ 8000214:	10624dd3 	.word	0x10624dd3
+
+08000218 <led_init>:
+ *      Author: kiran_z6dopa8
+ */
+#include<stm32f4xx.h>
+
+void led_init(void)
+{
+ 8000218:	b480      	push	{r7}
+ 800021a:	af00      	add	r7, sp, #0
+	//LED Initalisation
+			RCC->AHB1ENR |= BV(3);
+ 800021c:	4b13      	ldr	r3, [pc, #76]	@ (800026c <led_init+0x54>)
+ 800021e:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 8000220:	4a12      	ldr	r2, [pc, #72]	@ (800026c <led_init+0x54>)
+ 8000222:	f043 0308 	orr.w	r3, r3, #8
+ 8000226:	6313      	str	r3, [r2, #48]	@ 0x30
+			GPIOD->MODER |=  ( BV(24)|BV(26)| BV(28)|BV(30));
+ 8000228:	4b11      	ldr	r3, [pc, #68]	@ (8000270 <led_init+0x58>)
+ 800022a:	681b      	ldr	r3, [r3, #0]
+ 800022c:	4a10      	ldr	r2, [pc, #64]	@ (8000270 <led_init+0x58>)
+ 800022e:	f043 43aa 	orr.w	r3, r3, #1426063360	@ 0x55000000
+ 8000232:	6013      	str	r3, [r2, #0]
+			GPIOD->MODER &= ~( BV(25)|BV(27)| BV(29)|BV(31));
+ 8000234:	4b0e      	ldr	r3, [pc, #56]	@ (8000270 <led_init+0x58>)
+ 8000236:	681b      	ldr	r3, [r3, #0]
+ 8000238:	4a0d      	ldr	r2, [pc, #52]	@ (8000270 <led_init+0x58>)
+ 800023a:	f023 432a 	bic.w	r3, r3, #2852126720	@ 0xaa000000
+ 800023e:	6013      	str	r3, [r2, #0]
+			GPIOD->OTYPER &= ~(  BV(12)|BV(13)| BV(14)|BV(15)  );
+ 8000240:	4b0b      	ldr	r3, [pc, #44]	@ (8000270 <led_init+0x58>)
+ 8000242:	685b      	ldr	r3, [r3, #4]
+ 8000244:	4a0a      	ldr	r2, [pc, #40]	@ (8000270 <led_init+0x58>)
+ 8000246:	f423 4370 	bic.w	r3, r3, #61440	@ 0xf000
+ 800024a:	6053      	str	r3, [r2, #4]
+			GPIOD->OSPEEDR &= ~( BV(24)| BV(25)| BV(26)| BV(27)| BV(28)| BV(29)| BV(30)|BV(31));
+ 800024c:	4b08      	ldr	r3, [pc, #32]	@ (8000270 <led_init+0x58>)
+ 800024e:	689b      	ldr	r3, [r3, #8]
+ 8000250:	4a07      	ldr	r2, [pc, #28]	@ (8000270 <led_init+0x58>)
+ 8000252:	f023 437f 	bic.w	r3, r3, #4278190080	@ 0xff000000
+ 8000256:	6093      	str	r3, [r2, #8]
+			GPIOD->PUPDR &= ~( BV(24)| BV(25)| BV(26)| BV(27)| BV(28)| BV(29)| BV(30)|BV(31));
+ 8000258:	4b05      	ldr	r3, [pc, #20]	@ (8000270 <led_init+0x58>)
+ 800025a:	68db      	ldr	r3, [r3, #12]
+ 800025c:	4a04      	ldr	r2, [pc, #16]	@ (8000270 <led_init+0x58>)
+ 800025e:	f023 437f 	bic.w	r3, r3, #4278190080	@ 0xff000000
+ 8000262:	60d3      	str	r3, [r2, #12]
+
+}
+ 8000264:	bf00      	nop
+ 8000266:	46bd      	mov	sp, r7
+ 8000268:	bc80      	pop	{r7}
+ 800026a:	4770      	bx	lr
+ 800026c:	40023800 	.word	0x40023800
+ 8000270:	40020c00 	.word	0x40020c00
+
+08000274 <led_run_left_right>:
+
+void led_run_left_right(){
+ 8000274:	b580      	push	{r7, lr}
+ 8000276:	af00      	add	r7, sp, #0
+	                GPIOD->ODR |= ( BV(12));
+ 8000278:	4b28      	ldr	r3, [pc, #160]	@ (800031c <led_run_left_right+0xa8>)
+ 800027a:	695b      	ldr	r3, [r3, #20]
+ 800027c:	4a27      	ldr	r2, [pc, #156]	@ (800031c <led_run_left_right+0xa8>)
+ 800027e:	f443 5380 	orr.w	r3, r3, #4096	@ 0x1000
+ 8000282:	6153      	str	r3, [r2, #20]
+					DelayMs(500);
+ 8000284:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 8000288:	f7ff ff9e 	bl	80001c8 <DelayMs>
+					GPIOD->ODR |= ( BV(14));
+ 800028c:	4b23      	ldr	r3, [pc, #140]	@ (800031c <led_run_left_right+0xa8>)
+ 800028e:	695b      	ldr	r3, [r3, #20]
+ 8000290:	4a22      	ldr	r2, [pc, #136]	@ (800031c <led_run_left_right+0xa8>)
+ 8000292:	f443 4380 	orr.w	r3, r3, #16384	@ 0x4000
+ 8000296:	6153      	str	r3, [r2, #20]
+				    DelayMs(500);
+ 8000298:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 800029c:	f7ff ff94 	bl	80001c8 <DelayMs>
+					GPIOD->ODR |= ( BV(13));
+ 80002a0:	4b1e      	ldr	r3, [pc, #120]	@ (800031c <led_run_left_right+0xa8>)
+ 80002a2:	695b      	ldr	r3, [r3, #20]
+ 80002a4:	4a1d      	ldr	r2, [pc, #116]	@ (800031c <led_run_left_right+0xa8>)
+ 80002a6:	f443 5300 	orr.w	r3, r3, #8192	@ 0x2000
+ 80002aa:	6153      	str	r3, [r2, #20]
+			        DelayMs(500);
+ 80002ac:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 80002b0:	f7ff ff8a 	bl	80001c8 <DelayMs>
+				   GPIOD->ODR |= ( BV(15));
+ 80002b4:	4b19      	ldr	r3, [pc, #100]	@ (800031c <led_run_left_right+0xa8>)
+ 80002b6:	695b      	ldr	r3, [r3, #20]
+ 80002b8:	4a18      	ldr	r2, [pc, #96]	@ (800031c <led_run_left_right+0xa8>)
+ 80002ba:	f443 4300 	orr.w	r3, r3, #32768	@ 0x8000
+ 80002be:	6153      	str	r3, [r2, #20]
+				   DelayMs(500);
+ 80002c0:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 80002c4:	f7ff ff80 	bl	80001c8 <DelayMs>
+				   GPIOD->ODR &= ~( BV(12));
+ 80002c8:	4b14      	ldr	r3, [pc, #80]	@ (800031c <led_run_left_right+0xa8>)
+ 80002ca:	695b      	ldr	r3, [r3, #20]
+ 80002cc:	4a13      	ldr	r2, [pc, #76]	@ (800031c <led_run_left_right+0xa8>)
+ 80002ce:	f423 5380 	bic.w	r3, r3, #4096	@ 0x1000
+ 80002d2:	6153      	str	r3, [r2, #20]
+				   DelayMs(500);
+ 80002d4:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 80002d8:	f7ff ff76 	bl	80001c8 <DelayMs>
+				   	GPIOD->ODR &= ~( BV(14));
+ 80002dc:	4b0f      	ldr	r3, [pc, #60]	@ (800031c <led_run_left_right+0xa8>)
+ 80002de:	695b      	ldr	r3, [r3, #20]
+ 80002e0:	4a0e      	ldr	r2, [pc, #56]	@ (800031c <led_run_left_right+0xa8>)
+ 80002e2:	f423 4380 	bic.w	r3, r3, #16384	@ 0x4000
+ 80002e6:	6153      	str	r3, [r2, #20]
+				   	DelayMs(500);
+ 80002e8:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 80002ec:	f7ff ff6c 	bl	80001c8 <DelayMs>
+				   	GPIOD->ODR &= ~( BV(13));
+ 80002f0:	4b0a      	ldr	r3, [pc, #40]	@ (800031c <led_run_left_right+0xa8>)
+ 80002f2:	695b      	ldr	r3, [r3, #20]
+ 80002f4:	4a09      	ldr	r2, [pc, #36]	@ (800031c <led_run_left_right+0xa8>)
+ 80002f6:	f423 5300 	bic.w	r3, r3, #8192	@ 0x2000
+ 80002fa:	6153      	str	r3, [r2, #20]
+				   	DelayMs(500);
+ 80002fc:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 8000300:	f7ff ff62 	bl	80001c8 <DelayMs>
+			       GPIOD->ODR &= ~( BV(15));
+ 8000304:	4b05      	ldr	r3, [pc, #20]	@ (800031c <led_run_left_right+0xa8>)
+ 8000306:	695b      	ldr	r3, [r3, #20]
+ 8000308:	4a04      	ldr	r2, [pc, #16]	@ (800031c <led_run_left_right+0xa8>)
+ 800030a:	f423 4300 	bic.w	r3, r3, #32768	@ 0x8000
+ 800030e:	6153      	str	r3, [r2, #20]
+					DelayMs(500);
+ 8000310:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 8000314:	f7ff ff58 	bl	80001c8 <DelayMs>
+}
+ 8000318:	bf00      	nop
+ 800031a:	bd80      	pop	{r7, pc}
+ 800031c:	40020c00 	.word	0x40020c00
+
+08000320 <led_run_right_left>:
+void led_run_right_left(){
+ 8000320:	b580      	push	{r7, lr}
+ 8000322:	af00      	add	r7, sp, #0
+	            GPIOD->ODR |= ( BV(15));
+ 8000324:	4b28      	ldr	r3, [pc, #160]	@ (80003c8 <led_run_right_left+0xa8>)
+ 8000326:	695b      	ldr	r3, [r3, #20]
+ 8000328:	4a27      	ldr	r2, [pc, #156]	@ (80003c8 <led_run_right_left+0xa8>)
+ 800032a:	f443 4300 	orr.w	r3, r3, #32768	@ 0x8000
+ 800032e:	6153      	str	r3, [r2, #20]
+				DelayMs(500);
+ 8000330:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 8000334:	f7ff ff48 	bl	80001c8 <DelayMs>
+				GPIOD->ODR |= ( BV(13));
+ 8000338:	4b23      	ldr	r3, [pc, #140]	@ (80003c8 <led_run_right_left+0xa8>)
+ 800033a:	695b      	ldr	r3, [r3, #20]
+ 800033c:	4a22      	ldr	r2, [pc, #136]	@ (80003c8 <led_run_right_left+0xa8>)
+ 800033e:	f443 5300 	orr.w	r3, r3, #8192	@ 0x2000
+ 8000342:	6153      	str	r3, [r2, #20]
+			    DelayMs(500);
+ 8000344:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 8000348:	f7ff ff3e 	bl	80001c8 <DelayMs>
+				GPIOD->ODR |= ( BV(14));
+ 800034c:	4b1e      	ldr	r3, [pc, #120]	@ (80003c8 <led_run_right_left+0xa8>)
+ 800034e:	695b      	ldr	r3, [r3, #20]
+ 8000350:	4a1d      	ldr	r2, [pc, #116]	@ (80003c8 <led_run_right_left+0xa8>)
+ 8000352:	f443 4380 	orr.w	r3, r3, #16384	@ 0x4000
+ 8000356:	6153      	str	r3, [r2, #20]
+		        DelayMs(500);
+ 8000358:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 800035c:	f7ff ff34 	bl	80001c8 <DelayMs>
+			   GPIOD->ODR |= ( BV(12));
+ 8000360:	4b19      	ldr	r3, [pc, #100]	@ (80003c8 <led_run_right_left+0xa8>)
+ 8000362:	695b      	ldr	r3, [r3, #20]
+ 8000364:	4a18      	ldr	r2, [pc, #96]	@ (80003c8 <led_run_right_left+0xa8>)
+ 8000366:	f443 5380 	orr.w	r3, r3, #4096	@ 0x1000
+ 800036a:	6153      	str	r3, [r2, #20]
+			   DelayMs(500);
+ 800036c:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 8000370:	f7ff ff2a 	bl	80001c8 <DelayMs>
+			   GPIOD->ODR &= ~( BV(15));
+ 8000374:	4b14      	ldr	r3, [pc, #80]	@ (80003c8 <led_run_right_left+0xa8>)
+ 8000376:	695b      	ldr	r3, [r3, #20]
+ 8000378:	4a13      	ldr	r2, [pc, #76]	@ (80003c8 <led_run_right_left+0xa8>)
+ 800037a:	f423 4300 	bic.w	r3, r3, #32768	@ 0x8000
+ 800037e:	6153      	str	r3, [r2, #20]
+			   DelayMs(500);
+ 8000380:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 8000384:	f7ff ff20 	bl	80001c8 <DelayMs>
+			   	GPIOD->ODR &= ~( BV(13));
+ 8000388:	4b0f      	ldr	r3, [pc, #60]	@ (80003c8 <led_run_right_left+0xa8>)
+ 800038a:	695b      	ldr	r3, [r3, #20]
+ 800038c:	4a0e      	ldr	r2, [pc, #56]	@ (80003c8 <led_run_right_left+0xa8>)
+ 800038e:	f423 5300 	bic.w	r3, r3, #8192	@ 0x2000
+ 8000392:	6153      	str	r3, [r2, #20]
+			   	DelayMs(500);
+ 8000394:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 8000398:	f7ff ff16 	bl	80001c8 <DelayMs>
+			   	GPIOD->ODR &= ~( BV(14));
+ 800039c:	4b0a      	ldr	r3, [pc, #40]	@ (80003c8 <led_run_right_left+0xa8>)
+ 800039e:	695b      	ldr	r3, [r3, #20]
+ 80003a0:	4a09      	ldr	r2, [pc, #36]	@ (80003c8 <led_run_right_left+0xa8>)
+ 80003a2:	f423 4380 	bic.w	r3, r3, #16384	@ 0x4000
+ 80003a6:	6153      	str	r3, [r2, #20]
+			   	DelayMs(500);
+ 80003a8:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 80003ac:	f7ff ff0c 	bl	80001c8 <DelayMs>
+		       GPIOD->ODR &= ~( BV(12));
+ 80003b0:	4b05      	ldr	r3, [pc, #20]	@ (80003c8 <led_run_right_left+0xa8>)
+ 80003b2:	695b      	ldr	r3, [r3, #20]
+ 80003b4:	4a04      	ldr	r2, [pc, #16]	@ (80003c8 <led_run_right_left+0xa8>)
+ 80003b6:	f423 5380 	bic.w	r3, r3, #4096	@ 0x1000
+ 80003ba:	6153      	str	r3, [r2, #20]
+				DelayMs(500);
+ 80003bc:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 80003c0:	f7ff ff02 	bl	80001c8 <DelayMs>
+}
+ 80003c4:	bf00      	nop
+ 80003c6:	bd80      	pop	{r7, pc}
+ 80003c8:	40020c00 	.word	0x40020c00
+
+080003cc <DelayMs>:
+static inline void DelayMs(volatile uint32_t ms) {
+ 80003cc:	b480      	push	{r7}
+ 80003ce:	b085      	sub	sp, #20
+ 80003d0:	af00      	add	r7, sp, #0
+ 80003d2:	6078      	str	r0, [r7, #4]
+	uint32_t init_ticks = DWT->CYCCNT;
+ 80003d4:	4b0e      	ldr	r3, [pc, #56]	@ (8000410 <DelayMs+0x44>)
+ 80003d6:	685b      	ldr	r3, [r3, #4]
+ 80003d8:	60fb      	str	r3, [r7, #12]
+	uint32_t ticks = (SystemCoreClock / 1000);
+ 80003da:	4b0e      	ldr	r3, [pc, #56]	@ (8000414 <DelayMs+0x48>)
+ 80003dc:	681b      	ldr	r3, [r3, #0]
+ 80003de:	4a0e      	ldr	r2, [pc, #56]	@ (8000418 <DelayMs+0x4c>)
+ 80003e0:	fba2 2303 	umull	r2, r3, r2, r3
+ 80003e4:	099b      	lsrs	r3, r3, #6
+ 80003e6:	60bb      	str	r3, [r7, #8]
+	ms *= ticks;
+ 80003e8:	687b      	ldr	r3, [r7, #4]
+ 80003ea:	68ba      	ldr	r2, [r7, #8]
+ 80003ec:	fb02 f303 	mul.w	r3, r2, r3
+ 80003f0:	607b      	str	r3, [r7, #4]
+	while ((DWT->CYCCNT - init_ticks) < ms);
+ 80003f2:	bf00      	nop
+ 80003f4:	4b06      	ldr	r3, [pc, #24]	@ (8000410 <DelayMs+0x44>)
+ 80003f6:	685a      	ldr	r2, [r3, #4]
+ 80003f8:	68fb      	ldr	r3, [r7, #12]
+ 80003fa:	1ad2      	subs	r2, r2, r3
+ 80003fc:	687b      	ldr	r3, [r7, #4]
+ 80003fe:	429a      	cmp	r2, r3
+ 8000400:	d3f8      	bcc.n	80003f4 <DelayMs+0x28>
+}
+ 8000402:	bf00      	nop
+ 8000404:	bf00      	nop
+ 8000406:	3714      	adds	r7, #20
+ 8000408:	46bd      	mov	sp, r7
+ 800040a:	bc80      	pop	{r7}
+ 800040c:	4770      	bx	lr
+ 800040e:	bf00      	nop
+ 8000410:	e0001000 	.word	0xe0001000
+ 8000414:	20000000 	.word	0x20000000
+ 8000418:	10624dd3 	.word	0x10624dd3
+
+0800041c <main>:
+
+
+
+
+int main(void)
+{
+ 800041c:	b580      	push	{r7, lr}
+ 800041e:	b082      	sub	sp, #8
+ 8000420:	af00      	add	r7, sp, #0
+	//Switch initalization
+
+	//Enable GPIOA clock
+	//RCC->AHB1ENR =  RCC->AHB1ENR | BV(0) ;
+	//Configure GPIOA pin 0 as input
+	RCC->AHB1ENR |= BV(0) ;
+ 8000422:	4b26      	ldr	r3, [pc, #152]	@ (80004bc <main+0xa0>)
+ 8000424:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 8000426:	4a25      	ldr	r2, [pc, #148]	@ (80004bc <main+0xa0>)
+ 8000428:	f043 0301 	orr.w	r3, r3, #1
+ 800042c:	6313      	str	r3, [r2, #48]	@ 0x30
+	//Configure GPIOA pin 0 as input
+	GPIOA->MODER &= ~(BV(0)|BV(1));
+ 800042e:	4b24      	ldr	r3, [pc, #144]	@ (80004c0 <main+0xa4>)
+ 8000430:	681b      	ldr	r3, [r3, #0]
+ 8000432:	4a23      	ldr	r2, [pc, #140]	@ (80004c0 <main+0xa4>)
+ 8000434:	f023 0303 	bic.w	r3, r3, #3
+ 8000438:	6013      	str	r3, [r2, #0]
+	//Configure GPIOA pin 0 as pull down
+	GPIOA->OTYPER &= ~(BV(0));
+ 800043a:	4b21      	ldr	r3, [pc, #132]	@ (80004c0 <main+0xa4>)
+ 800043c:	685b      	ldr	r3, [r3, #4]
+ 800043e:	4a20      	ldr	r2, [pc, #128]	@ (80004c0 <main+0xa4>)
+ 8000440:	f023 0301 	bic.w	r3, r3, #1
+ 8000444:	6053      	str	r3, [r2, #4]
+	//Configure GPIOA pin 0 as low speed
+	GPIOA->OSPEEDR &= ~(BV(0)|BV(1));
+ 8000446:	4b1e      	ldr	r3, [pc, #120]	@ (80004c0 <main+0xa4>)
+ 8000448:	689b      	ldr	r3, [r3, #8]
+ 800044a:	4a1d      	ldr	r2, [pc, #116]	@ (80004c0 <main+0xa4>)
+ 800044c:	f023 0303 	bic.w	r3, r3, #3
+ 8000450:	6093      	str	r3, [r2, #8]
+	//Configure GPIOA pin 0 as pull down
+	GPIOA->PUPDR &= ~(BV(0)|BV(1));
+ 8000452:	4b1b      	ldr	r3, [pc, #108]	@ (80004c0 <main+0xa4>)
+ 8000454:	68db      	ldr	r3, [r3, #12]
+ 8000456:	4a1a      	ldr	r2, [pc, #104]	@ (80004c0 <main+0xa4>)
+ 8000458:	f023 0303 	bic.w	r3, r3, #3
+ 800045c:	60d3      	str	r3, [r2, #12]
+
+	int count=1;
+ 800045e:	2301      	movs	r3, #1
+ 8000460:	607b      	str	r3, [r7, #4]
+
+	//LED initalization
+	led_init();
+ 8000462:	f7ff fed9 	bl	8000218 <led_init>
+
+	while(1)
+	{
+		if((GPIOA->IDR & BV(0)) != 0)
+ 8000466:	4b16      	ldr	r3, [pc, #88]	@ (80004c0 <main+0xa4>)
+ 8000468:	691b      	ldr	r3, [r3, #16]
+ 800046a:	f003 0301 	and.w	r3, r3, #1
+ 800046e:	2b00      	cmp	r3, #0
+ 8000470:	d0f9      	beq.n	8000466 <main+0x4a>
+		    {
+		        // Denouncing delay
+		        DelayMs(500);
+ 8000472:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 8000476:	f7ff ffa9 	bl	80003cc <DelayMs>
+		//Check if switch is pressed
+		if( (GPIOA->IDR & BV(0)) == 1  )
+ 800047a:	4b11      	ldr	r3, [pc, #68]	@ (80004c0 <main+0xa4>)
+ 800047c:	691b      	ldr	r3, [r3, #16]
+ 800047e:	f003 0301 	and.w	r3, r3, #1
+ 8000482:	2b01      	cmp	r3, #1
+ 8000484:	d1ef      	bne.n	8000466 <main+0x4a>
+		{
+			//Switch is pressed, turn on all LEDs for 1 second 
+						//and then turn off all LEDs for 1 second
+			count++;
+ 8000486:	687b      	ldr	r3, [r7, #4]
+ 8000488:	3301      	adds	r3, #1
+ 800048a:	607b      	str	r3, [r7, #4]
+			 if (count ==1)
+ 800048c:	687b      	ldr	r3, [r7, #4]
+ 800048e:	2b01      	cmp	r3, #1
+ 8000490:	d102      	bne.n	8000498 <main+0x7c>
+				 led_run_left_right();
+ 8000492:	f7ff feef 	bl	8000274 <led_run_left_right>
+ 8000496:	e006      	b.n	80004a6 <main+0x8a>
+
+			 else if (count ==2){
+ 8000498:	687b      	ldr	r3, [r7, #4]
+ 800049a:	2b02      	cmp	r3, #2
+ 800049c:	d103      	bne.n	80004a6 <main+0x8a>
+				 led_run_right_left();
+ 800049e:	f7ff ff3f 	bl	8000320 <led_run_right_left>
+		    	count=0;
+ 80004a2:	2300      	movs	r3, #0
+ 80004a4:	607b      	str	r3, [r7, #4]
+		}
+			 // Wait until switch is released
+		    while((GPIOA->IDR & BV(0)) != 0);
+ 80004a6:	bf00      	nop
+ 80004a8:	4b05      	ldr	r3, [pc, #20]	@ (80004c0 <main+0xa4>)
+ 80004aa:	691b      	ldr	r3, [r3, #16]
+ 80004ac:	f003 0301 	and.w	r3, r3, #1
+ 80004b0:	2b00      	cmp	r3, #0
+ 80004b2:	d1f9      	bne.n	80004a8 <main+0x8c>
+			 DelayMs(50);
+ 80004b4:	2032      	movs	r0, #50	@ 0x32
+ 80004b6:	f7ff ff89 	bl	80003cc <DelayMs>
+		if((GPIOA->IDR & BV(0)) != 0)
+ 80004ba:	e7d4      	b.n	8000466 <main+0x4a>
+ 80004bc:	40023800 	.word	0x40023800
+ 80004c0:	40020000 	.word	0x40020000
+
+080004c4 <SystemInit>:
+  *         configuration.
+  * @param  None
+  * @retval None
+  */
+void SystemInit(void)
+{
+ 80004c4:	b580      	push	{r7, lr}
+ 80004c6:	af00      	add	r7, sp, #0
+  /* Configure the Vector Table location -------------------------------------*/
+#if defined(USER_VECT_TAB_ADDRESS)
+  SCB->VTOR = VECT_TAB_BASE_ADDRESS | VECT_TAB_OFFSET; /* Vector Table Relocation in Internal SRAM */
+#endif /* USER_VECT_TAB_ADDRESS */
+
+  DWT_Init();
+ 80004c8:	f000 f802 	bl	80004d0 <DWT_Init>
+}
+ 80004cc:	bf00      	nop
+ 80004ce:	bd80      	pop	{r7, pc}
+
+080004d0 <DWT_Init>:
+}
+#pragma GCC pop_options
+
+
+uint32_t DWT_Init(void)
+{
+ 80004d0:	b480      	push	{r7}
+ 80004d2:	af00      	add	r7, sp, #0
+    /* Disable TRC */
+    CoreDebug->DEMCR &= ~CoreDebug_DEMCR_TRCENA_Msk; // ~0x01000000;
+ 80004d4:	4b14      	ldr	r3, [pc, #80]	@ (8000528 <DWT_Init+0x58>)
+ 80004d6:	68db      	ldr	r3, [r3, #12]
+ 80004d8:	4a13      	ldr	r2, [pc, #76]	@ (8000528 <DWT_Init+0x58>)
+ 80004da:	f023 7380 	bic.w	r3, r3, #16777216	@ 0x1000000
+ 80004de:	60d3      	str	r3, [r2, #12]
+    /* Enable TRC */
+    CoreDebug->DEMCR |=  CoreDebug_DEMCR_TRCENA_Msk; // 0x01000000;
+ 80004e0:	4b11      	ldr	r3, [pc, #68]	@ (8000528 <DWT_Init+0x58>)
+ 80004e2:	68db      	ldr	r3, [r3, #12]
+ 80004e4:	4a10      	ldr	r2, [pc, #64]	@ (8000528 <DWT_Init+0x58>)
+ 80004e6:	f043 7380 	orr.w	r3, r3, #16777216	@ 0x1000000
+ 80004ea:	60d3      	str	r3, [r2, #12]
+    /* Disable clock cycle counter */
+    DWT->CTRL &= ~DWT_CTRL_CYCCNTENA_Msk; //~0x00000001;
+ 80004ec:	4b0f      	ldr	r3, [pc, #60]	@ (800052c <DWT_Init+0x5c>)
+ 80004ee:	681b      	ldr	r3, [r3, #0]
+ 80004f0:	4a0e      	ldr	r2, [pc, #56]	@ (800052c <DWT_Init+0x5c>)
+ 80004f2:	f023 0301 	bic.w	r3, r3, #1
+ 80004f6:	6013      	str	r3, [r2, #0]
+    /* Enable  clock cycle counter */
+    DWT->CTRL |=  DWT_CTRL_CYCCNTENA_Msk; //0x00000001;
+ 80004f8:	4b0c      	ldr	r3, [pc, #48]	@ (800052c <DWT_Init+0x5c>)
+ 80004fa:	681b      	ldr	r3, [r3, #0]
+ 80004fc:	4a0b      	ldr	r2, [pc, #44]	@ (800052c <DWT_Init+0x5c>)
+ 80004fe:	f043 0301 	orr.w	r3, r3, #1
+ 8000502:	6013      	str	r3, [r2, #0]
+    /* Reset the clock cycle counter value */
+    DWT->CYCCNT = 0;
+ 8000504:	4b09      	ldr	r3, [pc, #36]	@ (800052c <DWT_Init+0x5c>)
+ 8000506:	2200      	movs	r2, #0
+ 8000508:	605a      	str	r2, [r3, #4]
+    /* 3 NO OPERATION instructions */
+    __ASM volatile ("NOP");
+ 800050a:	bf00      	nop
+    __ASM volatile ("NOP");
+ 800050c:	bf00      	nop
+    __ASM volatile ("NOP");
+ 800050e:	bf00      	nop
+    /* Check if clock cycle counter has started: 0 on success */
+    return !(DWT->CYCCNT);
+ 8000510:	4b06      	ldr	r3, [pc, #24]	@ (800052c <DWT_Init+0x5c>)
+ 8000512:	685b      	ldr	r3, [r3, #4]
+ 8000514:	2b00      	cmp	r3, #0
+ 8000516:	bf0c      	ite	eq
+ 8000518:	2301      	moveq	r3, #1
+ 800051a:	2300      	movne	r3, #0
+ 800051c:	b2db      	uxtb	r3, r3
+}
+ 800051e:	4618      	mov	r0, r3
+ 8000520:	46bd      	mov	sp, r7
+ 8000522:	bc80      	pop	{r7}
+ 8000524:	4770      	bx	lr
+ 8000526:	bf00      	nop
+ 8000528:	e000edf0 	.word	0xe000edf0
+ 800052c:	e0001000 	.word	0xe0001000
+
+08000530 <Reset_Handler>:
+
+  .section .text.Reset_Handler
+  .weak Reset_Handler
+  .type Reset_Handler, %function
+Reset_Handler:
+  ldr   r0, =_estack
+ 8000530:	480d      	ldr	r0, [pc, #52]	@ (8000568 <LoopForever+0x2>)
+  mov   sp, r0          /* set stack pointer */
+ 8000532:	4685      	mov	sp, r0
+/* Call the clock system initialization function.*/
+  bl  SystemInit
+ 8000534:	f7ff ffc6 	bl	80004c4 <SystemInit>
+
+/* Copy the data segment initializers from flash to SRAM */
+  ldr r0, =_sdata
+ 8000538:	480c      	ldr	r0, [pc, #48]	@ (800056c <LoopForever+0x6>)
+  ldr r1, =_edata
+ 800053a:	490d      	ldr	r1, [pc, #52]	@ (8000570 <LoopForever+0xa>)
+  ldr r2, =_sidata
+ 800053c:	4a0d      	ldr	r2, [pc, #52]	@ (8000574 <LoopForever+0xe>)
+  movs r3, #0
+ 800053e:	2300      	movs	r3, #0
+  b LoopCopyDataInit
+ 8000540:	e002      	b.n	8000548 <LoopCopyDataInit>
+
+08000542 <CopyDataInit>:
+
+CopyDataInit:
+  ldr r4, [r2, r3]
+ 8000542:	58d4      	ldr	r4, [r2, r3]
+  str r4, [r0, r3]
+ 8000544:	50c4      	str	r4, [r0, r3]
+  adds r3, r3, #4
+ 8000546:	3304      	adds	r3, #4
+
+08000548 <LoopCopyDataInit>:
+
+LoopCopyDataInit:
+  adds r4, r0, r3
+ 8000548:	18c4      	adds	r4, r0, r3
+  cmp r4, r1
+ 800054a:	428c      	cmp	r4, r1
+  bcc CopyDataInit
+ 800054c:	d3f9      	bcc.n	8000542 <CopyDataInit>
+
+/* Zero fill the bss segment. */
+  ldr r2, =_sbss
+ 800054e:	4a0a      	ldr	r2, [pc, #40]	@ (8000578 <LoopForever+0x12>)
+  ldr r4, =_ebss
+ 8000550:	4c0a      	ldr	r4, [pc, #40]	@ (800057c <LoopForever+0x16>)
+  movs r3, #0
+ 8000552:	2300      	movs	r3, #0
+  b LoopFillZerobss
+ 8000554:	e001      	b.n	800055a <LoopFillZerobss>
+
+08000556 <FillZerobss>:
+
+FillZerobss:
+  str  r3, [r2]
+ 8000556:	6013      	str	r3, [r2, #0]
+  adds r2, r2, #4
+ 8000558:	3204      	adds	r2, #4
+
+0800055a <LoopFillZerobss>:
+
+LoopFillZerobss:
+  cmp r2, r4
+ 800055a:	42a2      	cmp	r2, r4
+  bcc FillZerobss
+ 800055c:	d3fb      	bcc.n	8000556 <FillZerobss>
+
+
+/* Call static constructors */
+  bl __libc_init_array
+ 800055e:	f000 f811 	bl	8000584 <__libc_init_array>
+/* Call the application's entry point.*/
+
+  bl main
+ 8000562:	f7ff ff5b 	bl	800041c <main>
+
+08000566 <LoopForever>:
+
+LoopForever:
+  b LoopForever
+ 8000566:	e7fe      	b.n	8000566 <LoopForever>
+  ldr   r0, =_estack
+ 8000568:	20020000 	.word	0x20020000
+  ldr r0, =_sdata
+ 800056c:	20000000 	.word	0x20000000
+  ldr r1, =_edata
+ 8000570:	20000004 	.word	0x20000004
+  ldr r2, =_sidata
+ 8000574:	080005ec 	.word	0x080005ec
+  ldr r2, =_sbss
+ 8000578:	20000004 	.word	0x20000004
+  ldr r4, =_ebss
+ 800057c:	20000020 	.word	0x20000020
+
+08000580 <ADC_IRQHandler>:
+ * @retval : None
+*/
+  .section .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+ 8000580:	e7fe      	b.n	8000580 <ADC_IRQHandler>
+	...
+
+08000584 <__libc_init_array>:
+ 8000584:	b570      	push	{r4, r5, r6, lr}
+ 8000586:	4b0d      	ldr	r3, [pc, #52]	@ (80005bc <__libc_init_array+0x38>)
+ 8000588:	4d0d      	ldr	r5, [pc, #52]	@ (80005c0 <__libc_init_array+0x3c>)
+ 800058a:	1b5b      	subs	r3, r3, r5
+ 800058c:	109c      	asrs	r4, r3, #2
+ 800058e:	2600      	movs	r6, #0
+ 8000590:	42a6      	cmp	r6, r4
+ 8000592:	d109      	bne.n	80005a8 <__libc_init_array+0x24>
+ 8000594:	f000 f81a 	bl	80005cc <_init>
+ 8000598:	4d0a      	ldr	r5, [pc, #40]	@ (80005c4 <__libc_init_array+0x40>)
+ 800059a:	4b0b      	ldr	r3, [pc, #44]	@ (80005c8 <__libc_init_array+0x44>)
+ 800059c:	1b5b      	subs	r3, r3, r5
+ 800059e:	109c      	asrs	r4, r3, #2
+ 80005a0:	2600      	movs	r6, #0
+ 80005a2:	42a6      	cmp	r6, r4
+ 80005a4:	d105      	bne.n	80005b2 <__libc_init_array+0x2e>
+ 80005a6:	bd70      	pop	{r4, r5, r6, pc}
+ 80005a8:	f855 3b04 	ldr.w	r3, [r5], #4
+ 80005ac:	4798      	blx	r3
+ 80005ae:	3601      	adds	r6, #1
+ 80005b0:	e7ee      	b.n	8000590 <__libc_init_array+0xc>
+ 80005b2:	f855 3b04 	ldr.w	r3, [r5], #4
+ 80005b6:	4798      	blx	r3
+ 80005b8:	3601      	adds	r6, #1
+ 80005ba:	e7f2      	b.n	80005a2 <__libc_init_array+0x1e>
+ 80005bc:	080005e4 	.word	0x080005e4
+ 80005c0:	080005e4 	.word	0x080005e4
+ 80005c4:	080005e4 	.word	0x080005e4
+ 80005c8:	080005e8 	.word	0x080005e8
+
+080005cc <_init>:
+ 80005cc:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 80005ce:	bf00      	nop
+ 80005d0:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 80005d2:	bc08      	pop	{r3}
+ 80005d4:	469e      	mov	lr, r3
+ 80005d6:	4770      	bx	lr
+
+080005d8 <_fini>:
+ 80005d8:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 80005da:	bf00      	nop
+ 80005dc:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 80005de:	bc08      	pop	{r3}
+ 80005e0:	469e      	mov	lr, r3
+ 80005e2:	4770      	bx	lr

@@ -1,0 +1,5 @@
+../Src/led.c:9:6:led_init	4	static
+../Src/led.c:21:6:led_on_green	4	static
+../Src/led.c:25:6:led_on_orange	4	static
+../Src/led.c:29:6:led_on_blue	4	static
+../Src/led.c:33:6:led_off_all	4	static

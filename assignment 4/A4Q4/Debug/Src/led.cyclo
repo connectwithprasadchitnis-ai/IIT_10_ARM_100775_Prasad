@@ -1,0 +1,4 @@
+../Inc/system_stm32f4xx.h:128:20:DelayMs	2
+../Src/led.c:9:6:led_init	1
+../Src/led.c:21:6:led_run_left_right	1
+../Src/led.c:39:6:led_run_right_left	1
