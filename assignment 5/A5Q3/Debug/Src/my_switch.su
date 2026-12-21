@@ -1,0 +1,2 @@
+../Src/my_switch.c:10:6:switch_init	4	static
+../Src/my_switch.c:25:5:check_switch_press	4	static
